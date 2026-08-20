@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новое обращение</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container">
+            <nav class="main-nav">
+                <a href="index.html" class="logo">Связь</a>
+                <ul class="nav-menu">
+                    <li><a href="index.html#features">Возможности</a></li>
+                    <li><a href="new-appeal.html" class="active">Написать обращение</a></li>
+                </ul>
+                <div class="user-panel">
+                    <span class="user-name" onclick="window.location.href='dashboard.html'" style="cursor: pointer;">
+                        <i class="fas fa-user-circle"></i> <span id="userName">Иван Иванов</span>
+                    </span>
+                    <a href="#" class="btn-auth" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Выйти
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" style="padding: 120px 20px 80px; max-width: 800px;">
+        <h1 style="font-size: clamp(2rem, 5vw, 3rem); text-align: center; margin-bottom: 10px; background: linear-gradient(90deg, var(--primary-start), var(--primary-end)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            <i class="fas fa-pen"></i> Создать новое обращение
+        </h1>
+        <p style="text-align: center; color: var(--text-muted); margin-bottom: 50px;">
+            Выберите категорию и укажите точное место на карте
+        </p>
+
+        <form id="new-appeal-form">
+            <div id="formError" style="display: none; background: rgba(239,68,68,0.1); color: var(--danger-color); padding: 12px; border-radius: var(--radius-sm); margin-bottom: 16px; font-size: 0.9rem;"></div>
+            <div id="formSuccess" style="display: none; background: rgba(34,197,94,0.1); color: var(--success-color); padding: 12px; border-radius: var(--radius-sm); margin-bottom: 16px; font-size: 0.9rem;"></div>
+            
+            <div>
+                <label for="category-select">Категория:</label>
+                <select id="category-select" required>
+                    <option value="">Выберите категорию</option>
+                    <option value="roads">Дороги и транспорт</option>
+                    <option value="yard">Двор и благоустройство</option>
+                    <option value="housing">ЖКХ и дом</option>
+                    <option value="health">Здравоохранение</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="appeal-title">Заголовок:</label>
+                <input type="text" id="appeal-title" placeholder="Краткий заголовок обращения" required>
+            </div>
+
+            <div>
+                <label for="address-input">Адрес ориентира:</label>
+                <input type="text" id="address-input" placeholder="Например: г. Москва, ул. Тверская, д. 1">
+            </div>
+
+            <div id="map-container">
+                <div class="map-hint">
+                    <i class="fas fa-map-marker-alt"></i>
+                    Кликните по карте или введите адрес выше
+                </div>
+            </div>
+
+            <input type="hidden" id="lat-input">
+            <input type="hidden" id="lon-input">
+
+            <div>
+                <label for="description-text">Описание проблемы:</label>
+                <textarea id="description-text" rows="6" placeholder="Подробно опишите ситуацию..." required></textarea>
+            </div>
+
+            <div>
+                <label for="priority-select">Приоритет:</label>
+                <select id="priority-select">
+                    <option value="low">Низкий</option>
+                    <option value="medium" selected>Средний</option>
+                    <option value="high">Высокий</option>
+                </select>
+            </div>
+
+            <button id="submit-appeal-btn" type="submit">
+                <i class="fas fa-paper-plane"></i> Отправить обращение
+            </button>
+        </form>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; 2026 Портал обратной связи</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="assets/js/map.js"></script>
+    <script src="assets/js/db.js"></script>
+    <script src="assets/js/cursor.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user) window.location.href = 'auth.html';
+        document.getElementById('userName').textContent = user.name || 'Иван Иванов';
+
+        function logout() {
+            if (confirm('Вы уверены, что хотите выйти?')) {
+                localStorage.removeItem('user');
+                window.location.href = 'auth.html';
+            }
+        }
+
+        document.getElementById('new-appeal-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const category = document.getElementById('category-select').value;
+            const title = document.getElementById('appeal-title').value.trim();
+            const address = document.getElementById('address-input').value.trim();
+            const description = document.getElementById('description-text').value.trim();
+            const lat = document.getElementById('lat-input').value;
+            const lon = document.getElementById('lon-input').value;
+            const priority = document.getElementById('priority-select').value;
+            const errorDiv = document.getElementById('formError');
+            const successDiv = document.getElementById('formSuccess');
+
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+
+            if (!category || !title || !description) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = 'Заполните категорию, заголовок и описание проблемы.';
+                return;
+            }
+
+            if (!lat || !lon) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = 'Укажите местоположение на карте.';
+                return;
+            }
+
+            const result = createAppeal({
+                user_id: user.id,
+                category,
+                title,
+                description,
+                address: address || '',
+                lat: parseFloat(lat),
+                lng: parseFloat(lon),
+                priority
+            });
+
+            if (result.success) {
+                successDiv.style.display = 'block';
+                successDiv.textContent = '✅ ' + result.message + ' Вы будете перенаправлены на главную.';
+                document.getElementById('category-select').value = '';
+                document.getElementById('appeal-title').value = '';
+                document.getElementById('address-input').value = '';
+                document.getElementById('description-text').value = '';
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 2000);
+            } else {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = result.message;
+            }
+        });
+    </script>
+
+</body>
+</html>

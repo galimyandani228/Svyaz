@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Портал обратной связи</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🗣️%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" rel="stylesheet">
+    
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container">
+            <nav class="main-nav">
+                <a href="/" class="logo">Связь</a>
+                <ul class="nav-menu">
+                    <li><a href="#features">Возможности</a></li>
+                    <li><a href="new-appeal.html">Написать обращение</a></li>
+                </ul>
+                <div class="user-panel">
+                    <span class="user-name" onclick="window.location.href='dashboard.html'" style="cursor: pointer;">
+                        <i class="fas fa-user-circle"></i> <span id="userName">Гость</span>
+                    </span>
+                    <a href="auth.html" class="btn-auth">
+                        <i class="fas fa-sign-in-alt"></i> Войти
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="hero-section">
+        <div class="container">
+            <h1>Ваше мнение меняет город</h1>
+            <p class="subtitle">Единая платформа для решения проблем, благоустройства и диалога с властью.</p>
+            
+            <section id="features" class="features-overview">
+                <article class="feature-card">
+                    <h3>📋 Простая регистрация</h3>
+                    <p>Вход по email или телефону. Все данные сохраняются в вашем браузере.</p>
+                </article>
+                <article class="feature-card">
+                    <h3>⭐ Система оценки ответов</h3>
+                    <p>Поставьте оценку чиновнику или отклоните решение. Это дает реальную обратную связь.</p>
+                </article>
+                <article class="feature-card">
+                    <h3>🏙️ Широкий охват услуг</h3>
+                    <p>Платформа вышла за рамки «книги жалоб». Голосуйте за благоустройство в одном месте.</p>
+                </article>
+            </section>
+
+            <div class="cta-buttons">
+                <a href="dashboard.html" class="btn-primary btn-lg">
+                    <i class="fas fa-user"></i> Личный кабинет
+                </a>
+                <a href="new-appeal.html" class="btn-outline btn-lg">
+                    <i class="fas fa-pen"></i> Создать обращение
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; 2026 Портал обратной связи. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/db.js"></script>
+    <script src="assets/js/cursor.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    
+    <script>
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (user) {
+            document.getElementById('userName').textContent = user.name || 'Гость';
+        }
+        console.log('📊 Статистика:', getStats());
+    </script>
+
+</body>
+</html>

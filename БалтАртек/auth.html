@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход / Регистрация</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container">
+            <nav class="main-nav">
+                <a href="/" class="logo">Связь</a>
+                <ul class="nav-menu">
+                    <li><a href="index.html#features">Возможности</a></li>
+                    <li><a href="new-appeal.html">Написать обращение</a></li>
+                </ul>
+                <div class="user-panel">
+                    <a href="index.html" class="btn-auth-outline">
+                        <i class="fas fa-arrow-left"></i> На главную
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="hero-section" style="padding: 120px 20px 80px; min-height: calc(100vh - 72px);">
+        <div class="container" style="max-width: 500px; width: 100%;">
+            <h1 style="font-size: clamp(2rem, 5vw, 2.8rem); margin-bottom: 10px;">Добро пожаловать</h1>
+            <p style="color: var(--text-muted); text-align: center; margin-bottom: 40px;">Войдите или зарегистрируйтесь</p>
+            
+            <!-- Вкладки -->
+            <div style="display: flex; gap: 0; margin-bottom: 30px; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border-color);">
+                <button id="tabLogin" class="auth-tab active" style="flex:1; padding: 12px; border: none; background: var(--primary-gradient); color: white; font-weight: 600; cursor: pointer; transition: all 0.3s;">Вход</button>
+                <button id="tabRegister" class="auth-tab" style="flex:1; padding: 12px; border: none; background: transparent; color: var(--text-muted); font-weight: 600; cursor: pointer; transition: all 0.3s;">Регистрация</button>
+            </div>
+
+            <!-- ФОРМА ВХОДА -->
+            <form id="loginForm" class="auth-form">
+                <div id="loginError" style="display: none; background: rgba(239,68,68,0.1); color: var(--danger-color); padding: 12px; border-radius: var(--radius-sm); margin-bottom: 16px; font-size: 0.9rem;"></div>
+                <input type="text" id="loginInput" placeholder="Email" required>
+                <input type="password" id="passwordInput" placeholder="Пароль" required>
+                <button type="submit" class="login-btn" style="width:100%; padding:14px; background: var(--primary-gradient); color:white; border:none; border-radius:var(--radius-sm); font-weight:600; cursor:pointer;">
+                    <i class="fas fa-sign-in-alt"></i> Войти
+                </button>
+            </form>
+
+            <!-- ФОРМА РЕГИСТРАЦИИ -->
+            <form id="registerForm" class="auth-form" style="display: none;">
+                <div id="registerError" style="display: none; background: rgba(239,68,68,0.1); color: var(--danger-color); padding: 12px; border-radius: var(--radius-sm); margin-bottom: 16px; font-size: 0.9rem;"></div>
+                <div id="registerSuccess" style="display: none; background: rgba(34,197,94,0.1); color: var(--success-color); padding: 12px; border-radius: var(--radius-sm); margin-bottom: 16px; font-size: 0.9rem;"></div>
+                <input type="text" id="regName" placeholder="Ваше имя *" required>
+                <input type="email" id="regEmail" placeholder="Email *" required>
+                <input type="password" id="regPassword" placeholder="Пароль (мин. 6 символов) *" required>
+                <button type="submit" class="register-btn" style="width:100%; padding:14px; background: var(--primary-gradient); color:white; border:none; border-radius:var(--radius-sm); font-weight:600; cursor:pointer;">
+                    <i class="fas fa-user-plus"></i> Зарегистрироваться
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; 2026 Портал обратной связи</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/db.js"></script>
+    <script src="assets/js/toast.js"></script>
+    <script src="assets/js/cursor.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    
+    <script>
+        // ========================================
+        // ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+        // ========================================
+        const tabLogin = document.getElementById('tabLogin');
+        const tabRegister = document.getElementById('tabRegister');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+
+        tabLogin.addEventListener('click', function() {
+            this.classList.add('active');
+            this.style.background = 'var(--primary-gradient)';
+            this.style.color = 'white';
+            tabRegister.classList.remove('active');
+            tabRegister.style.background = 'transparent';
+            tabRegister.style.color = 'var(--text-muted)';
+            loginForm.style.display = 'block';
+            registerForm.style.display = 'none';
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('registerError').style.display = 'none';
+            document.getElementById('registerSuccess').style.display = 'none';
+        });
+
+        tabRegister.addEventListener('click', function() {
+            this.classList.add('active');
+            this.style.background = 'var(--primary-gradient)';
+            this.style.color = 'white';
+            tabLogin.classList.remove('active');
+            tabLogin.style.background = 'transparent';
+            tabLogin.style.color = 'var(--text-muted)';
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'block';
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('registerError').style.display = 'none';
+            document.getElementById('registerSuccess').style.display = 'none';
+        });
+
+        // ========================================
+        // ВХОД
+        // ========================================
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const login = document.getElementById('loginInput').value.trim();
+            const password = document.getElementById('passwordInput').value.trim();
+            const errorDiv = document.getElementById('loginError');
+
+            errorDiv.style.display = 'none';
+            errorDiv.textContent = '';
+
+            if (!login || !password) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = '⚠️ Заполните все поля';
+                return;
+            }
+
+            if (!login.includes('@')) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = '⚠️ Введите корректный email';
+                return;
+            }
+
+            if (password.length < 6) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = '⚠️ Пароль должен быть не менее 6 символов';
+                return;
+            }
+
+            const result = loginUser(login, password);
+
+            if (result.success) {
+                localStorage.setItem('user', JSON.stringify(result.user));
+                showToast('Успешно!', 'Вход выполнен', 'success');
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1000);
+            } else {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = result.message || 'Неверный логин или пароль';
+            }
+        });
+
+        // ========================================
+        // РЕГИСТРАЦИЯ
+        // ========================================
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+            const errorDiv = document.getElementById('registerError');
+            const successDiv = document.getElementById('registerSuccess');
+
+            errorDiv.style.display = 'none';
+            errorDiv.textContent = '';
+            successDiv.style.display = 'none';
+            successDiv.textContent = '';
+
+            if (!name || !email || !password) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = '⚠️ Заполните все поля';
+                return;
+            }
+
+            if (name.length < 2) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = '⚠️ Имя должно содержать минимум 2 символа';
+                return;
+            }
+
+            if (!email.includes('@')) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = '⚠️ Введите корректный email';
+                return;
+            }
+
+            if (password.length < 6) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = '⚠️ Пароль должен быть не менее 6 символов';
+                return;
+            }
+
+            if (password.includes(' ')) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = '⚠️ Пароль не должен содержать пробелы';
+                return;
+            }
+
+            const result = registerUser(name, email, password);
+
+            if (result.success) {
+                successDiv.style.display = 'block';
+                successDiv.textContent = '✅ ' + result.message + ' Теперь войдите в систему!';
+                document.getElementById('regName').value = '';
+                document.getElementById('regEmail').value = '';
+                document.getElementById('regPassword').value = '';
+                setTimeout(() => tabLogin.click(), 2000);
+            } else {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = result.message || 'Ошибка регистрации';
+            }
+        });
+
+        // ========================================
+        // ПРОВЕРКА — ЕСЛИ УЖЕ АВТОРИЗОВАН
+        // ========================================
+        const currentUser = JSON.parse(localStorage.getItem('user'));
+        if (currentUser && window.location.pathname.includes('auth.html')) {
+            window.location.href = 'dashboard.html';
+        }
+
+        console.log('🔐 Страница входа загружена');
+    </script>
+
+</body>
+</html>

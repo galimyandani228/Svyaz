@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой Калининград завтра</title>
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🗣️%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ===== ПОДКЛЮЧЕНИЕ ШРИФТА MONTSERRAT ===== */
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+        /* ===== ОСНОВНОЙ ФОН ===== */
+        body {
+            background: #A7C7E8;
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+            color: #000000;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* ===== СКРОЛЛБАР ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(107, 152, 195, 1);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4a7a9e;
+        }
+
+        /* ===== КУРСОР ===== */
+        .custom-cursor {
+            position: fixed;
+            pointer-events: none;
+            z-index: 99999;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(107, 152, 195, 1);
+            transform: translate(-50%, -50%);
+            transition: width 0.1s ease, height 0.1s ease, background 0.15s ease, transform 0.1s ease;
+            will-change: transform, left, top;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8), 0 2px 8px rgba(0, 0, 0, 0.15);
+            opacity: 0.92;
+        }
+        .custom-cursor.hover {
+            width: 36px;
+            height: 36px;
+            background: #4a7a9e;
+            opacity: 1;
+        }
+        .custom-cursor.click {
+            width: 20px;
+            height: 20px;
+            transform: translate(-50%, -50%) scale(0.85);
+            background: #4a7a9e;
+            opacity: 1;
+        }
+        .custom-cursor.link {
+            width: 32px;
+            height: 32px;
+            background: #fbbf24;
+        }
+        .custom-cursor.input {
+            width: 24px;
+            height: 24px;
+            background: #0ea5e9;
+        }
+        .custom-cursor.card {
+            width: 38px;
+            height: 38px;
+            background: rgba(107, 152, 195, 1);
+            opacity: 0.75;
+        }
+
+        /* ===== РАЗДЕЛИТЕЛЬ МЕЖДУ ОСНОВНЫМИ БЛОКАМИ ===== */
+        .divider {
+            background: #A7C7E8;
+            height: 24px;
+            width: 100%;
+        }
+
+        /* ===== ТРИ ОСНОВНЫХ БЛОКА ===== */
+        .page-header {
+            background: rgba(247, 242, 234, 1);
+            border-radius: 0;
+            padding: 16px 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            width: 100%;
+        }
+
+        .page-main {
+            background: transparent;
+            padding: 0 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-footer {
+            background: #000000;
+            border-radius: 0;
+            padding: 24px 20px;
+            text-align: center;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            color: #ffffff;
+        }
+
+        .page-footer p {
+            margin: 0;
+            color: #ffffff;
+            font-size: 0.9rem;
+        }
+
+        /* ========================================
+           ХЕДЕР
+           ======================================== */
+        .site-header {
+            background: transparent;
+            border-bottom: none;
+            backdrop-filter: none;
+            position: static;
+        }
+
+        .main-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: rgba(107, 152, 195, 1);
+            background: none;
+            -webkit-text-fill-color: rgba(107, 152, 195, 1);
+            transition: transform 0.3s ease;
+            display: inline-block;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+            color: rgba(107, 152, 195, 1);
+            -webkit-text-fill-color: rgba(107, 152, 195, 1);
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+            align-items: center;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .nav-menu a {
+            color: #000000;
+            font-size: 0.95rem;
+            font-weight: 500;
+            padding: 6px 0;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+            text-decoration: none;
+        }
+
+        .nav-menu a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: rgba(107, 152, 195, 1);
+            transition: width 0.3s ease;
+        }
+
+        .nav-menu a:hover {
+            color: #000000;
+        }
+        .nav-menu a:hover::after {
+            width: 100%;
+        }
+
+        .user-panel {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .user-panel .user-name {
+            color: #000000;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            padding: 6px 14px;
+            border-radius: var(--radius-full);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(4px);
+        }
+
+        .user-panel .user-name:hover {
+            background: rgba(107, 152, 195, 0.1);
+            color: rgba(107, 152, 195, 1);
+            transform: translateY(-2px);
+        }
+
+        /* КНОПКА ВОЙТИ/ВЫЙТИ — ЧЕРНАЯ */
+        .btn-auth {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 24px;
+            background: #000000;
+            color: #ffffff;
+            border: none;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-family: 'Montserrat', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-auth:hover {
+            background: #1a1a1a;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            color: #ffffff;
+        }
+
+        /* ========================================
+           БУРГЕР-МЕНЮ
+           ======================================== */
+        .burger-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            color: #000000;
+            font-size: 1.6rem;
+            cursor: pointer;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 48px;
+            min-height: 48px;
+        }
+
+        .burger-btn:hover {
+            background: rgba(107, 152, 195, 0.1);
+            border-color: rgba(107, 152, 195, 1);
+            transform: scale(1.05);
+        }
+
+        .burger-btn.active {
+            background: rgba(107, 152, 195, 0.15);
+            border-color: rgba(107, 152, 195, 1);
+            transform: rotate(90deg);
+        }
+
+        .burger-menu {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 320px;
+            max-width: 85vw;
+            background: #ffffff;
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: var(--radius-lg);
+            padding: 8px 0;
+            transform: translateY(-10px) scale(0.95);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 16px 50px rgba(0, 0, 0, 0.12);
+            z-index: 999;
+        }
+
+        .burger-menu.open {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .burger-menu .menu-header {
+            padding: 16px 20px 12px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .burger-menu .menu-header .user-name {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .burger-menu .menu-header .user-email {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        .burger-menu ul {
+            list-style: none;
+            padding: 4px 0;
+            margin: 0;
+        }
+
+        .burger-menu ul li {
+            padding: 0;
+            margin: 0;
+            border: none;
+        }
+
+        .burger-menu ul li a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 20px;
+            color: #000000;
+            font-size: 0.95rem;
+            font-weight: 500;
+            font-family: 'Montserrat', sans-serif;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-radius: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .burger-menu ul li a::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: rgba(107, 152, 195, 1);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .burger-menu ul li a:hover {
+            background: rgba(107, 152, 195, 0.08);
+            color: rgba(107, 152, 195, 1);
+            transform: translateX(4px);
+        }
+
+        .burger-menu ul li a:hover::before {
+            transform: scaleY(1);
+        }
+
+        .burger-menu ul li a:active {
+            transform: scale(0.97);
+        }
+
+        .burger-menu ul li a i {
+            width: 24px;
+            text-align: center;
+            font-size: 1.1rem;
+            color: #64748b;
+            transition: all 0.3s ease;
+        }
+
+        .burger-menu ul li a:hover i {
+            color: rgba(107, 152, 195, 1);
+            transform: scale(1.1);
+        }
+
+        .burger-menu .menu-divider {
+            height: 1px;
+            background: rgba(0, 0, 0, 0.08);
+            margin: 4px 16px;
+        }
+
+        .burger-menu .logout-btn {
+            color: #ef4444 !important;
+        }
+
+        .burger-menu .logout-btn i {
+            color: #ef4444 !important;
+            transition: transform 0.3s ease;
+        }
+
+        .burger-menu .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.08) !important;
+        }
+
+        .burger-menu .logout-btn:hover i {
+            transform: rotate(180deg) scale(1.1);
+        }
+
+        .burger-menu .logout-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ========================================
+           ГЕРОЙ (БЕЗ ФОТОГРАФИЙ)
+           ======================================== */
+        .hero-new {
+            background: rgba(215, 229, 244, 1);
+            border-radius: 20px;
+            padding: 100px 20px 100px;
+            margin: 0 auto;
+            max-width: 1200px;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .hero-new .container {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-new .badge-top {
+            display: inline-block;
+            background: rgba(107, 152, 195, 0.1);
+            border: 1px solid rgba(107, 152, 195, 0.2);
+            color: rgba(107, 152, 195, 1);
+            padding: 6px 20px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .hero-new h1 {
+            font-size: clamp(2.8rem, 7vw, 4.8rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            color: #000000;
+            background: none;
+            -webkit-text-fill-color: #000000;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .hero-new .subtitle-hero {
+            font-size: 1.2rem;
+            color: #000000;
+            max-width: 550px;
+            margin: 0 auto 40px;
+            line-height: 1.8;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .btn-hero {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 40px;
+            background: rgba(107, 152, 195, 1);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--radius-full);
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-family: 'Montserrat', sans-serif;
+            box-shadow: 0 4px 20px rgba(107, 152, 195, 0.3);
+        }
+
+        .btn-hero:hover {
+            background: #4a7a9e;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(107, 152, 195, 0.4);
+        }
+
+        /* ========================================
+           ПРЕИМУЩЕСТВА, ОТЗЫВЫ, CTA
+           ======================================== */
+        .features-wrapper {
+            background: rgba(215, 229, 244, 1);
+            border-radius: 20px;
+            padding: 40px 30px;
+            margin: 60px 0 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .features-wrapper .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 40px;
+            color: #000000;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            max-width: var(--max-width);
+            margin: 0 auto;
+        }
+
+        .feature-item {
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: var(--radius-lg);
+            padding: 32px 28px;
+            text-align: left;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .feature-item:hover {
+            transform: translateY(-6px);
+            border-color: rgba(107, 152, 195, 0.15);
+            box-shadow: var(--shadow-md);
+        }
+
+        .feature-item .icon-wrap {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(107, 152, 195, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: rgba(107, 152, 195, 1);
+            margin-bottom: 16px;
+        }
+
+        .feature-item h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #000000;
+        }
+
+        .feature-item p {
+            font-size: 0.95rem;
+            color: #000000;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .reviews-wrapper {
+            background: rgba(247, 242, 234, 1);
+            border-radius: 20px;
+            padding: 40px 30px;
+            margin: 20px 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .reviews-wrapper .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 40px;
+            color: #000000;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            max-width: var(--max-width);
+            margin: 0 auto;
+        }
+
+        .review-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: var(--radius-lg);
+            padding: 28px 24px;
+            text-align: left;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .review-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .review-card .stars {
+            color: #fbbf24;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+        }
+
+        .review-card .review-text {
+            font-size: 0.95rem;
+            color: #000000;
+            line-height: 1.7;
+            margin-bottom: 14px;
+            font-style: italic;
+        }
+
+        .review-card .review-author {
+            font-weight: 600;
+            color: #000000;
+            font-size: 0.95rem;
+        }
+
+        .review-card .review-author span {
+            font-weight: 400;
+            color: #000000;
+            font-size: 0.85rem;
+            display: block;
+        }
+
+        .cta-block {
+            background: rgba(215, 229, 244, 1);
+            border-radius: 20px;
+            padding: 40px 30px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .cta-block h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #000000;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .cta-block p {
+            font-size: 1rem;
+            color: #000000;
+            max-width: 550px;
+            margin: 0 auto 24px;
+            line-height: 1.7;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .cta-block .cta-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .cta-block .btn-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 32px;
+            background: rgba(107, 152, 195, 1);
+            color: white;
+            border: none;
+            border-radius: var(--radius-full);
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-family: 'Montserrat', sans-serif;
+            box-shadow: 0 4px 20px rgba(107, 152, 195, 0.2);
+        }
+
+        .cta-block .btn-cta:hover {
+            background: #4a7a9e;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(107, 152, 195, 0.3);
+        }
+
+        .cta-block .btn-cta-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 32px;
+            background: transparent;
+            color: #000000;
+            border: 2px solid rgba(0, 0, 0, 0.08);
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .cta-block .btn-cta-outline:hover {
+            border-color: rgba(107, 152, 195, 1);
+            color: rgba(107, 152, 195, 1);
+            transform: translateY(-3px);
+        }
+
+        /* ========================================
+           МОДАЛКА
+           ======================================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-box {
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            max-width: 420px;
+            width: 100%;
+            position: relative;
+            transform: scale(0.95) translateY(20px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-overlay.active .modal-box {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-box .close-modal {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: #000000;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-box .close-modal:hover {
+            color: #000000;
+            transform: rotate(90deg) scale(1.1);
+        }
+
+        .modal-box h2 {
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 700;
+            color: #000000;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .modal-box input {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            background: var(--bg-input);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: var(--radius-sm);
+            color: #000000;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .modal-box input:focus {
+            border-color: rgba(107, 152, 195, 1);
+            box-shadow: 0 0 0 3px rgba(107, 152, 195, 0.15);
+        }
+
+        .modal-box .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: rgba(107, 152, 195, 1);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .modal-box .login-btn:hover {
+            background: #4a7a9e;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(107, 152, 195, 0.4);
+        }
+
+        .modal-box .esia-btn {
+            width: 100%;
+            padding: 14px;
+            background: #1a73e8;
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .modal-box .esia-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(26, 115, 232, 0.4);
+        }
+
+        .modal-box .register-link {
+            display: block;
+            text-align: center;
+            margin-top: 16px;
+            color: #000000;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .modal-box .register-link a {
+            color: rgba(107, 152, 195, 1);
+            font-weight: 500;
+        }
+
+        .modal-box .register-link a:hover {
+            color: #4a7a9e;
+        }
+
+        /* ========================================
+           ПЕРЕМЕННЫЕ
+           ======================================== */
+        :root {
+            --primary-color: rgba(107, 152, 195, 1);
+            --primary-start: #6B98C3;
+            --primary-end: #6B98C3;
+            --primary-dark: #4a7a9e;
+            --primary-gradient: none;
+            --secondary-color: #0ea5e9;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --bg-card: #ffffff;
+            --bg-input: #f1f5f9;
+            --bg-menu: rgba(255, 255, 255, 0.98);
+            --radius: 12px;
+            --radius-lg: 16px;
+            --radius-sm: 8px;
+            --radius-full: 50px;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 16px 50px rgba(0, 0, 0, 0.12);
+            --font-base: 'Montserrat', sans-serif;
+            --max-width: 1200px;
+        }
+
+        /* ========================================
+           АДАПТИВ
+           ======================================== */
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+            }
+
+            .page-header {
+                padding: 12px 16px;
+            }
+            .page-main {
+                padding: 0 16px;
+            }
+            .page-footer {
+                padding: 16px;
+            }
+
+            .hero-new {
+                padding: 60px 16px 60px;
+                border-radius: 16px;
+            }
+
+            .features-wrapper,
+            .reviews-wrapper,
+            .cta-block {
+                padding: 24px 16px;
+                margin: 16px 0;
+                border-radius: 16px;
+            }
+
+            .main-nav {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .nav-menu {
+                order: 3;
+                flex-basis: 100%;
+                justify-content: center;
+                gap: 16px;
+                flex-wrap: wrap;
+                padding: 8px 0 0;
+            }
+            .nav-menu a {
+                font-size: 0.85rem;
+            }
+
+            .hero-new h1 {
+                font-size: clamp(2rem, 8vw, 2.8rem);
+            }
+            .hero-new .subtitle-hero {
+                font-size: 1rem;
+            }
+
+            .features-wrapper {
+                margin-top: 40px;
+            }
+
+            .features-grid,
+            .reviews-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .cta-block .cta-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            .cta-block .btn-cta,
+            .cta-block .btn-cta-outline {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+
+            .burger-menu {
+                top: 76px;
+                right: 10px;
+                width: 280px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-new h1 {
+                font-size: 1.8rem;
+            }
+            .btn-hero {
+                width: 100%;
+                max-width: 280px;
+                justify-content: center;
+            }
+            .feature-item {
+                padding: 20px 18px;
+            }
+            .review-card {
+                padding: 20px 16px;
+            }
+
+            .burger-menu {
+                width: 250px;
+            }
+            .burger-menu ul li a {
+                padding: 8px 14px;
+                font-size: 0.85rem;
+                gap: 10px;
+            }
+            .burger-menu ul li a i {
+                width: 20px;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ========================================
+    БЛОК 1: ХЕДЕР
+    ======================================== -->
+    <header class="page-header">
+        <div class="container" style="max-width:1200px; margin:0 auto; padding:0 20px;">
+            <nav class="main-nav">
+                <a href="/" class="logo">Связь</a>
+                <ul class="nav-menu">
+                    <li><a href="#features">Возможности</a></li>
+                    <li><a href="#reviews">Отзывы</a></li>
+                    <li><a href="#cta">Присоединиться</a></li>
+                    <li><a href="new-appeal.html">Создать обращение</a></li>
+                </ul>
+                <div class="user-panel">
+                    <span class="user-name" onclick="window.location.href='dashboard.html'" style="cursor: pointer;">
+                        <i class="fas fa-user-circle"></i> <span id="userName">Гость</span>
+                    </span>
+                    <a href="auth.html" class="btn-auth" id="authBtn">
+                        <i class="fas fa-sign-in-alt"></i> <span id="authBtnText">Войти</span>
+                    </a>
+                    <button class="burger-btn" id="burgerToggle" aria-label="Меню">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- БУРГЕР-МЕНЮ -->
+    <div class="burger-menu" id="burgerMenu">
+        <div class="menu-header">
+            <div class="user-name">
+                <i class="fas fa-user-circle" style="color: rgba(107, 152, 195, 1);"></i>
+                <span id="burgerUserName">Гость</span>
+            </div>
+            <div class="user-email" id="burgerUserEmail">Не авторизован</div>
+        </div>
+        <ul>
+            <li><a href="dashboard.html"><i class="fas fa-user"></i> Профиль</a></li>
+            <li><a href="#" onclick="openSettings()"><i class="fas fa-sliders-h"></i> Настройки</a></li>
+            <li><a href="#" id="burgerLoginBtn" onclick="window.location.href='auth.html'"><i
+                        class="fas fa-sign-in-alt"></i> Вход</a></li>
+            <div class="menu-divider"></div>
+            <li><a href="new-appeal.html"><i class="fas fa-file-alt"></i> Мои обращения</a></li>
+            <li><a href="appeal-details.html"><i class="fas fa-star"></i> Оценка ответов</a></li>
+            <li><a href="index.html#features"><i class="fas fa-th-large"></i> Возможности</a></li>
+            <div class="menu-divider"></div>
+            <li><a href="#" id="burgerLogoutBtn" class="logout-btn" style="display: none;"><i
+                        class="fas fa-sign-out-alt"></i> Выйти</a></li>
+        </ul>
+    </div>
+
+    <!-- РАЗДЕЛИТЕЛЬ -->
+    <div class="divider"></div>
+
+    <!-- ========================================
+    БЛОК 2: ОСНОВНОЙ КОНТЕНТ
+    ======================================== -->
+    <main class="page-main">
+
+        <!-- ГЕРОЙ (БЕЗ ФОТОГРАФИЙ) -->
+        <section class="hero-new">
+            <div class="container">
+                <div class="badge-top">
+                    <i class="fas fa-flag"></i> Проект по созданию и улучшению городской среды
+                </div>
+                <h1>Мой Калининград завтра</h1>
+                <p class="subtitle-hero">
+                    Проект по созданию и улучшению городской среды
+                </p>
+                <a href="new-appeal.html" class="btn-hero">
+                    <i class="fas fa-pen"></i> Создать обращение
+                </a>
+            </div>
+        </section>
+
+        <!-- ПРЕИМУЩЕСТВА -->
+        <section id="features" class="features-wrapper">
+            <div class="container">
+                <h2 class="section-title">Ключевые преимущества</h2>
+                <div class="features-grid">
+                    <div class="feature-item">
+                        <div class="icon-wrap"><i class="fas fa-user-plus"></i></div>
+                        <h3>Простая регистрация</h3>
+                        <p>Вход по email или телефону. Все данные сохраняются в вашем браузере.</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="icon-wrap"><i class="fas fa-star"></i></div>
+                        <h3>Система оценки ответов</h3>
+                        <p>Поставьте оценку чиновнику или отклоните решение. Это дает реальную обратную связь.</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="icon-wrap"><i class="fas fa-city"></i></div>
+                        <h3>Широкий охват услуг</h3>
+                        <p>Платформа вышла за рамки "книги жалоб". Голосуйте за благоустройство в одном месте.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ОТЗЫВЫ -->
+        <section id="reviews" class="reviews-wrapper">
+            <div class="container">
+                <h2 class="section-title">Что говорят пользователи</h2>
+                <div class="reviews-grid">
+                    <div class="review-card">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <p class="review-text">
+                            "Тротуар к школе разбит, дети постоянно грязные. Я писала в администрацию — ответа нет. В
+                            приложении я поставила пин на карте, приложила фото, и через три дня мне пришло уведомление:
+                            'Обращение принято, ремонт запланирован на июль'. Я наконец почувствовала, что меня услышали."
+                        </p>
+                        <div class="review-author">
+                            Анна Соколова
+                            <span>Мама троих детей</span>
+                        </div>
+                    </div>
+
+                    <div class="review-card">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <p class="review-text">
+                            "Мы хотим сделать во дворе детскую площадку. И создал обращение, собрал 50 голосов соседей за
+                            неделю. Власти увидели, что это не просто 'технолог', а запрос всего двора. Нам выделили
+                            средства, и через два месяца площадка была готова."
+                        </p>
+                        <div class="review-author">
+                            Дмитрий Орлов
+                            <span>Председатель ТОСа</span>
+                        </div>
+                    </div>
+
+                    <div class="review-card">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <p class="review-text">
+                            "Я не поверила своим глазам. Мы боролись с этой проблемой год. В приложении я описала ситуацию,
+                            и за месяц всё убрали. И самое главное — я видела весь процесс: как обращение переходило от
+                            одного статуса к другому. Двор стал чистым, соседи благодаря, а я горжусь тем, что смогла
+                            изменить свой город."
+                        </p>
+                        <div class="review-author">
+                            Мария К.
+                            <span>Активная жительница</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA -->
+        <section id="cta" class="cta-block">
+            <h2>Присоединяйтесь к нашему движению по улучшению городской среды!</h2>
+            <p>Расскажите о своей идее — вернёмся с планом и оценкой в течение двух дней.</p>
+            <div class="cta-actions">
+                <a href="new-appeal.html" class="btn-cta">
+                    <i class="fas fa-arrow-right"></i> Написать
+                </a>
+                <a href="mailto:piesadoff@gmail.com" class="btn-cta-outline">
+                    <i class="fas fa-envelope"></i> piesadoff@gmail.com
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- РАЗДЕЛИТЕЛЬ -->
+    <div class="divider"></div>
+
+    <!-- ========================================
+    БЛОК 3: ФУТЕР
+    ======================================== -->
+    <footer class="page-footer">
+        <div class="container" style="max-width:1200px; margin:0 auto; padding:0 20px;">
+            <p>&copy; 2026 Мой Калининград завтра. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <!-- МОДАЛКА ВХОДА -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-box">
+            <button class="close-modal" onclick="closeLoginModal()">&times;</button>
+            <h2>Вход в систему</h2>
+            <form id="loginForm">
+                <input type="text" placeholder="Email или телефон" required>
+                <input type="password" placeholder="Пароль" required>
+                <button type="submit" class="login-btn">Войти</button>
+            </form>
+            <button class="esia-btn" onclick="esiaLogin()">
+                <i class="fas fa-id-card"></i> Войти через Госуслуги
+            </button>
+            <div class="register-link">
+                Нет аккаунта? <a href="#" onclick="showRegister()">Зарегистрироваться</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- СКРИПТЫ -->
+    <script src="assets/js/db.js"></script>
+    <script src="assets/js/toast.js"></script>
+    <script src="assets/js/cursor.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+    <script>
+        // ========================================
+        // АВТОРИЗАЦИЯ
+        // ========================================
+        const user = JSON.parse(localStorage.getItem('user'));
+
+        function updateUI() {
+            const userData = JSON.parse(localStorage.getItem('user'));
+
+            if (userData) {
+                document.getElementById('userName').textContent = userData.name || 'Гость';
+                document.getElementById('burgerUserName').textContent = userData.name || 'Гость';
+                document.getElementById('burgerUserEmail').textContent = userData.email || 'user@mail.ru';
+                document.getElementById('authBtnText').textContent = 'Выйти';
+                document.getElementById('authBtn').href = '#';
+                document.getElementById('authBtn').onclick = function(e) {
+                    e.preventDefault();
+                    showToast('Выход', 'Вы успешно вышли из системы', 'info');
+                    localStorage.removeItem('user');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1500);
+                };
+                document.getElementById('burgerLogoutBtn').style.display = 'flex';
+                document.getElementById('burgerLoginBtn').style.display = 'none';
+            } else {
+                document.getElementById('userName').textContent = 'Гость';
+                document.getElementById('burgerUserName').textContent = 'Гость';
+                document.getElementById('burgerUserEmail').textContent = 'Не авторизован';
+                document.getElementById('authBtnText').textContent = 'Войти';
+                document.getElementById('authBtn').href = 'auth.html';
+                document.getElementById('authBtn').onclick = null;
+                document.getElementById('burgerLogoutBtn').style.display = 'none';
+                document.getElementById('burgerLoginBtn').style.display = 'flex';
+            }
+        }
+
+        updateUI();
+
+        // ========================================
+        // БУРГЕР-МЕНЮ
+        // ========================================
+        const burgerToggle = document.getElementById('burgerToggle');
+        const burgerMenu = document.getElementById('burgerMenu');
+
+        if (burgerToggle && burgerMenu) {
+            burgerToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                burgerMenu.classList.toggle('open');
+                this.classList.toggle('active');
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!burgerMenu.contains(e.target) && !burgerToggle.contains(e.target)) {
+                    burgerMenu.classList.remove('open');
+                    burgerToggle.classList.remove('active');
+                }
+            });
+
+            burgerMenu.querySelectorAll('a').forEach(function(link) {
+                link.addEventListener('click', function() {
+                    burgerMenu.classList.remove('open');
+                    burgerToggle.classList.remove('active');
+                });
+            });
+        }
+
+        // ========================================
+        // МОДАЛКА
+        // ========================================
+        function openLoginModal() {
+            document.getElementById('loginModal').classList.add('active');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.remove('active');
+        }
+
+        document.getElementById('loginModal').addEventListener('click', function(e) {
+            if (e.target === this) closeLoginModal();
+        });
+
+        function esiaLogin() {
+            showToast('Информация', 'Имитация входа через Госуслуги. Добро пожаловать!', 'info');
+            closeLoginModal();
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            showToast('Успешно!', 'Вход выполнен (заглушка)', 'success');
+            closeLoginModal();
+        });
+
+        function showRegister() {
+            showToast('Информация', 'Переход на страницу регистрации (заглушка)', 'info');
+        }
+
+        function openSettings() {
+            showToast('Информация', 'Настройки (заглушка)', 'info');
+        }
+
+        function openChat() {
+            showToast('Чат поддержки', '📧 support@portal.ru\n📞 8-800-555-35-35', 'info');
+        }
+
+        console.log('🏠 Главная страница загружена');
+        console.log('🍔 Бургер-меню исправлено!');
+    </script>
+
+</body>
+
+</html>

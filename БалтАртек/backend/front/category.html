@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Категория</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container">
+            <nav class="main-nav">
+                <a href="index.html" class="logo">Связь</a>
+                <ul class="nav-menu">
+                    <li><a href="index.html#features">Возможности</a></li>
+                    <li><a href="new-appeal.html">Написать обращение</a></li>
+                </ul>
+                <div class="user-panel">
+                    <span class="user-name" onclick="window.location.href='dashboard.html'" style="cursor: pointer;">
+                        <i class="fas fa-user-circle"></i> <span id="userName">Иван Иванов</span>
+                    </span>
+                    <a href="#" class="btn-auth" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Выйти
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <div class="category-header">
+        <div class="container">
+            <h1 id="categoryTitle">Категория</h1>
+            <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> На главную</a>
+        </div>
+    </div>
+
+    <main class="container" style="max-width: 800px; padding-bottom: 120px;">
+        <div id="emptyMessage" style="text-align: center; padding: 60px 20px; color: var(--text-muted); display: none;">
+            <i class="fas fa-inbox" style="font-size: 3rem; display: block; margin-bottom: 16px; opacity: 0.5;"></i>
+            <p style="font-size: 1.1rem;">В этой категории пока нет предложений</p>
+            <p style="font-size: 0.9rem;">Станьте первым, кто предложит идею!</p>
+        </div>
+        <div class="proposals-list" id="proposalsList"></div>
+    </main>
+
+    <button class="fixed-bottom-btn" onclick="goToForm()">
+        <i class="fas fa-plus-circle"></i> Предложить свою идею
+    </button>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; 2026 Портал обратной связи</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/db.js"></script>
+    <script src="assets/js/cursor.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (user) {
+            document.getElementById('userName').textContent = user.name || 'Иван Иванов';
+        }
+
+        function logout() {
+            if (confirm('Вы уверены, что хотите выйти?')) {
+                localStorage.removeItem('user');
+                window.location.href = 'auth.html';
+            }
+        }
+
+        const categoryMap = {
+            'change': { title: 'Изменение', icon: '🔄' },
+            'improve': { title: 'Улучшение', icon: '⬆️' },
+            'environment': { title: 'Устройство среды', icon: '🌿' },
+            'renovation': { title: 'Реновации', icon: '🏗️' },
+            'new': { title: 'Новые объекты', icon: '✨' },
+            'roads': { title: 'Дороги и транспорт', icon: '🚗' },
+            'yard': { title: 'Двор и благоустройство', icon: '🏡' },
+            'housing': { title: 'ЖКХ и дом', icon: '🏢' },
+            'health': { title: 'Здравоохранение', icon: '🏥' }
+        };
+
+        const params = new URLSearchParams(window.location.search);
+        const catKey = params.get('cat') || 'change';
+        const category = categoryMap[catKey] || categoryMap['change'];
+
+        document.getElementById('categoryTitle').innerHTML = `${category.icon} ${category.title}`;
+
+        function loadAppeals() {
+            const list = document.getElementById('proposalsList');
+            const emptyMsg = document.getElementById('emptyMessage');
+            
+            const appeals = getAppeals(catKey);
+
+            if (appeals.length === 0) {
+                emptyMsg.style.display = 'block';
+                list.innerHTML = '';
+                return;
+            }
+
+            emptyMsg.style.display = 'none';
+            list.innerHTML = '';
+
+            appeals.forEach(p => {
+                const item = document.createElement('div');
+                item.className = 'proposal-item';
+                item.innerHTML = `
+                    <div class="title">${p.title}</div>
+                    <div class="desc">${p.description}</div>
+                    <div class="meta">
+                        <span><i class="fas fa-user"></i> ${p.author_name || 'Неизвестный'}</span>
+                        <span><i class="fas fa-map-marker-alt"></i> ${p.address || 'Адрес не указан'}</span>
+                        <span><i class="fas fa-tag"></i> ${p.priority === 'high' ? '🔥 Высокий' : p.priority === 'medium' ? '📊 Средний' : '📌 Низкий'}</span>
+                        <span><i class="fas fa-clock"></i> ${new Date(p.created_at).toLocaleDateString('ru-RU')}</span>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function goToForm() {
+            window.location.href = `form.html?cat=${catKey}`;
+        }
+
+        loadAppeals();
+    </script>
+
+</body>
+</html>
