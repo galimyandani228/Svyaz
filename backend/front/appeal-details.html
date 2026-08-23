@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обращение №12345</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container">
+            <nav class="main-nav">
+                <a href="index.html" class="logo">Связь</a>
+                <ul class="nav-menu">
+                    <li><a href="index.html#features">Возможности</a></li>
+                    <li><a href="new-appeal.html">Написать обращение</a></li>
+                </ul>
+                <div class="user-panel">
+                    <span class="user-name" onclick="window.location.href='dashboard.html'" style="cursor: pointer;">
+                        <i class="fas fa-user-circle"></i> <span id="userName">Иван Иванов</span>
+                    </span>
+                    <a href="#" class="btn-auth" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Выйти
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" style="max-width: 800px; padding: 120px 20px 80px;">
+        <h1 style="font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: 8px;">
+            <i class="fas fa-file-alt" style="color: var(--primary-color);"></i> Ответ ведомства
+        </h1>
+        <p style="color: var(--text-muted); margin-bottom: 30px;">Обращение №<span id="appealId">12345</span> от <span id="appealDate">15 августа 2026</span></p>
+        
+        <div style="display: flex; flex-wrap: wrap; gap: 20px 40px; margin-bottom: 30px; padding: 20px; background: var(--bg-card); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <div>
+                <span style="color: var(--text-muted); font-size: 0.85rem;">Статус</span><br>
+                <span class="appeal-status resolved"><i class="fas fa-check-circle"></i> Рассмотрено</span>
+            </div>
+            <div>
+                <span style="color: var(--text-muted); font-size: 0.85rem;">Исполнитель</span><br>
+                <span style="font-weight: 600;">Департамент городского хозяйства</span>
+            </div>
+            <div>
+                <span style="color: var(--text-muted); font-size: 0.85rem;">Категория</span><br>
+                <span style="font-weight: 600;" id="appealCategory">Дороги и транспорт</span>
+            </div>
+        </div>
+
+        <div class="appeal-response">
+            <p><strong>Уважаемый гражданин!</strong></p>
+            <p id="appealResponse">По вашему обращению была проведена проверка. Работы запланированы до 20 августа.</p>
+        </div>
+
+        <section class="rating-widget" style="border-top: 1px solid var(--border-color); padding-top: 30px; margin-top: 10px;">
+            <h3><i class="fas fa-star" style="color: var(--warning-color);"></i> Оцените качество этого ответа:</h3>
+            
+            <div id="stars-container" style="margin: 12px 0 16px; font-size: 2.5rem; cursor: pointer; color: #ccc;"></div>
+
+            <textarea id="reject-reason" placeholder="Почему отклонили? Что нужно исправить или добавить?" style="display: none;"></textarea>
+
+            <div class="buttons-row">
+                <button id="accept-btn" class="status-btn accept">
+                    <i class="fas fa-check"></i> Принять решение
+                </button>
+                <button id="reject-btn" class="status-btn reject">
+                    <i class="fas fa-times"></i> Отклонить
+                </button>
+            </div>
+
+            <div id="ratingError" style="display: none; background: rgba(239,68,68,0.1); color: var(--danger-color); padding: 12px; border-radius: var(--radius-sm); margin-top: 16px; font-size: 0.9rem;"></div>
+            <div id="ratingSuccess" style="display: none; background: rgba(34,197,94,0.1); color: var(--success-color); padding: 12px; border-radius: var(--radius-sm); margin-top: 16px; font-size: 0.9rem;"></div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; 2026 Портал обратной связи</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/db.js"></script>
+    <script src="assets/js/cursor.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user) {
+            window.location.href = 'auth.html';
+        }
+        document.getElementById('userName').textContent = user.name || 'Иван Иванов';
+
+        function logout() {
+            if (confirm('Вы уверены, что хотите выйти?')) {
+                localStorage.removeItem('user');
+                window.location.href = 'auth.html';
+            }
+        }
+
+        const container = document.getElementById('stars-container');
+        let currentRating = 0;
+        let currentAppealId = 1;
+
+        for (let i = 1; i <= 5; i++) {
+            const star = document.createElement('span');
+            star.innerHTML = '★';
+            star.dataset.value = i;
+            star.classList.add('star-empty');
+            
+            star.onmouseover = function() { highlightStars(i); };
+            star.onclick = function() { selectRating(i); };
+            
+            container.appendChild(star);
+        }
+
+        function highlightStars(count) {
+            const stars = container.querySelectorAll('span');
+            stars.forEach((s, idx) => {
+                if (idx < count) {
+                    s.classList.add('star-filled');
+                    s.classList.remove('star-empty');
+                } else {
+                    s.classList.remove('star-filled');
+                    s.classList.add('star-empty');
+                }
+            });
+        }
+
+        function selectRating(value) {
+            currentRating = value;
+            highlightStars(value);
+            console.log('⭐ Оценка:', value);
+        }
+
+        container.addEventListener('mouseout', function() {
+            highlightStars(currentRating > 0 ? currentRating : 0);
+        });
+
+        const rejectReason = document.getElementById('reject-reason');
+        const acceptBtn = document.getElementById('accept-btn');
+        const rejectBtn = document.getElementById('reject-btn');
+        const errorDiv = document.getElementById('ratingError');
+        const successDiv = document.getElementById('ratingSuccess');
+
+        acceptBtn.addEventListener('click', function() {
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+
+            if (currentRating === 0) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = '⚠️ Пожалуйста, оцените ответ перед тем как его принять.';
+                return;
+            }
+
+            const result = rateAppeal(currentAppealId, user.id, currentRating, '', 'accepted');
+
+            if (result.success) {
+                successDiv.style.display = 'block';
+                successDiv.textContent = '✅ ' + result.message + ' Вы будете перенаправлены на главную.';
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 2000);
+            } else {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = result.message;
+            }
+        });
+
+        rejectBtn.addEventListener('click', function() {
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+
+            if (currentRating === 0) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = '⚠️ Поставьте оценку, прежде чем отклонять.';
+                return;
+            }
+
+            const reason = rejectReason.value.trim();
+            if (!reason) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = '⚠️ Укажите причину отклонения. Что именно нужно исправить?';
+                rejectReason.focus();
+                return;
+            }
+
+            const result = rateAppeal(currentAppealId, user.id, currentRating, reason, 'rejected');
+
+            if (result.success) {
+                successDiv.style.display = 'block';
+                successDiv.textContent = '✅ ' + result.message + ' Ответ возвращен на доработку.';
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 2000);
+            } else {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = result.message;
+            }
+        });
+
+        rejectBtn.addEventListener('mouseenter', function() {
+            rejectReason.style.display = 'block';
+        });
+    </script>
+
+</body>
+</html>

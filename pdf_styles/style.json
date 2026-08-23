@@ -1,0 +1,12 @@
+{
+  "primary_color": "#003366",
+  "secondary_color": "#1a5276",
+  "header_text": "ПРАВИТЕЛЬСТВО КАЛИНИНГРАДСКОЙ ОБЛАСТИ",
+  "footer_text": "~ проект сгенерирован автоматически ~",
+  "header_image": "",
+  "logo_path": "logo.png",
+  "font_name": "DejaVuSans",
+  "title_font_size": 18,
+  "heading_font_size": 12,
+  "normal_font_size": 10
+}

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новое предложение</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🗣️%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" rel="stylesheet">
+    <style>
+        #map-container {
+            width: 100%;
+            height: 350px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .map-hint {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            z-index: 999;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid var(--border-color);
+            pointer-events: none;
+            font-family: var(--font-base);
+        }
+        .map-hint i {
+            color: var(--primary-color);
+        }
+        #lat-input, #lon-input {
+            display: none;
+        }
+        .coord-display {
+            display: flex;
+            gap: 20px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            padding: 8px 12px;
+            background: var(--bg-input);
+            border-radius: var(--radius-sm);
+            margin-bottom: 20px;
+            font-family: var(--font-base);
+        }
+        .coord-display span {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        .form-message {
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+            display: none;
+        }
+        .form-message.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+        }
+        .form-message.success {
+            display: block;
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success-color);
+            border: 1px solid rgba(34, 197, 94, 0.15);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container">
+            <nav class="main-nav">
+                <a href="index.html" class="logo">Связь</a>
+                <ul class="nav-menu">
+                    <li><a href="index.html#features">Возможности</a></li>
+                    <li><a href="new-appeal.html">Написать обращение</a></li>
+                </ul>
+                <div class="user-panel">
+                    <span class="user-name" onclick="window.location.href='dashboard.html'" style="cursor: pointer;">
+                        <i class="fas fa-user-circle"></i> <span id="userName">Иван Иванов</span>
+                    </span>
+                    <a href="#" class="btn-auth" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Выйти
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <div class="burger-menu" id="burgerMenu">
+        <div class="menu-header">
+            <div class="user-name">
+                <i class="fas fa-user-circle" style="color: var(--primary-color);"></i> 
+                <span id="burgerUserName">Иван Иванов</span>
+            </div>
+            <div class="user-email" id="burgerUserEmail">ivan@mail.ru</div>
+        </div>
+        
+        <ul>
+            <li><a href="dashboard.html"><i class="fas fa-user"></i> Профиль</a></li>
+            <li><a href="#" onclick="openSettings()"><i class="fas fa-sliders-h"></i> Настройки</a></li>
+            
+            <div class="menu-divider"></div>
+            
+            <li><a href="new-appeal.html"><i class="fas fa-file-alt"></i> Мои обращения</a></li>
+            <li><a href="appeal-details.html"><i class="fas fa-star"></i> Оценка ответов</a></li>
+            <li><a href="index.html#categories"><i class="fas fa-th-large"></i> Категории</a></li>
+            
+            <div class="menu-divider"></div>
+            
+            <li><a href="#" onclick="logout()" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Выйти</a></li>
+        </ul>
+    </div>
+
+    <button class="chat-btn" onclick="openChat()" aria-label="Чат поддержки">
+        <i class="fas fa-comment-dots"></i>
+    </button>
+
+    <main class="form-page">
+        <h1 style="font-family: var(--font-base);">
+            <i class="fas fa-pen" style="color: var(--primary-color);"></i> Предложить свою идею
+        </h1>
+        <p style="text-align: center; color: var(--text-muted); margin-bottom: 30px; font-family: var(--font-base);">
+            Заполните анкету и укажите место на карте
+        </p>
+
+        <form id="proposalForm">
+            <div id="formMessage" class="form-message"></div>
+
+            <div class="form-group">
+                <label for="proposalTitle" style="font-family: var(--font-base);">Название идеи *</label>
+                <input type="text" id="proposalTitle" placeholder="Краткое название" required style="font-family: var(--font-base);">
+            </div>
+
+            <div class="form-group">
+                <label for="proposalDesc" style="font-family: var(--font-base);">Описание *</label>
+                <textarea id="proposalDesc" placeholder="Подробно опишите вашу идею..." required style="font-family: var(--font-base);"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="proposalCategory" style="font-family: var(--font-base);">Категория</label>
+                <select id="proposalCategory" style="font-family: var(--font-base);">
+                    <option value="change">Изменение</option>
+                    <option value="improve">Улучшение</option>
+                    <option value="environment">Устройство среды</option>
+                    <option value="renovation">Реновации</option>
+                    <option value="new">Новые объекты</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="proposalPriority" style="font-family: var(--font-base);">Приоритет</label>
+                <select id="proposalPriority" style="font-family: var(--font-base);">
+                    <option value="low">Низкий</option>
+                    <option value="medium" selected>Средний</option>
+                    <option value="high">Высокий</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="address-input" style="font-family: var(--font-base);">
+                    📍 Адрес (автоматически подставится при клике на карту):
+                </label>
+                <input type="text" id="address-input" placeholder="Нажмите на карту или введите адрес" style="font-family: var(--font-base);">
+            </div>
+
+            <div id="map-container">
+                <div class="map-hint">
+                    <i class="fas fa-map-marker-alt"></i>
+                    Кликните по карте — адрес подставится автоматически
+                </div>
+            </div>
+
+            <input type="hidden" id="lat-input">
+            <input type="hidden" id="lon-input">
+
+            <div class="coord-display">
+                <div>📍 Широта: <span id="display-lat">55.755800</span></div>
+                <div>📍 Долгота: <span id="display-lon">37.617300</span></div>
+            </div>
+
+            <div class="form-group">
+                <label for="proposalContact" style="font-family: var(--font-base);">Контакты (email или телефон)</label>
+                <input type="text" id="proposalContact" placeholder="Для связи с вами" style="font-family: var(--font-base);">
+            </div>
+
+            <button type="submit" class="submit-btn" style="font-family: var(--font-base);">
+                <i class="fas fa-paper-plane"></i> Отправить предложение
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="index.html" style="color: var(--text-muted); font-family: var(--font-base);">
+                <i class="fas fa-arrow-left"></i> Вернуться на главную
+            </a>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-box">
+            <button class="close-modal" onclick="closeLoginModal()">&times;</button>
+            <h2 style="font-family: var(--font-base);">Вход в систему</h2>
+            <form id="loginForm">
+                <input type="text" placeholder="Email или телефон" required style="font-family: var(--font-base);">
+                <input type="password" placeholder="Пароль" required style="font-family: var(--font-base);">
+                <button type="submit" class="login-btn" style="font-family: var(--font-base);">Войти</button>
+            </form>
+            <div class="register-link" style="font-family: var(--font-base);">
+                Нет аккаунта? <a href="#" onclick="showRegister()">Зарегистрироваться</a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p style="font-family: var(--font-base);">&copy; 2026 Портал обратной связи</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="assets/js/map.js"></script>
+    <script src="assets/js/db.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/cursor.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user) window.location.href = 'auth.html';
+
+        document.getElementById('userName').textContent = user.name || 'Иван Иванов';
+        document.getElementById('burgerUserName').textContent = user.name || 'Иван Иванов';
+        document.getElementById('burgerUserEmail').textContent = user.email || 'ivan@mail.ru';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const latInput = document.getElementById('lat-input');
+            const lonInput = document.getElementById('lon-input');
+            const displayLat = document.getElementById('display-lat');
+            const displayLon = document.getElementById('display-lon');
+
+            if (latInput && lonInput && displayLat && displayLon) {
+                setInterval(function() {
+                    if (latInput.value && lonInput.value) {
+                        displayLat.textContent = latInput.value;
+                        displayLon.textContent = lonInput.value;
+                    }
+                }, 500);
+            }
+        });
+
+        document.getElementById('proposalForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('proposalTitle');
+            const desc = document.getElementById('proposalDesc');
+            const category = document.getElementById('proposalCategory');
+            const priority = document.getElementById('proposalPriority');
+            const address = document.getElementById('address-input');
+            const contact = document.getElementById('proposalContact');
+            const lat = document.getElementById('lat-input');
+            const lon = document.getElementById('lon-input');
+            const messageDiv = document.getElementById('formMessage');
+
+            messageDiv.className = 'form-message';
+            messageDiv.textContent = '';
+
+            if (!title.value.trim() || !desc.value.trim()) {
+                messageDiv.className = 'form-message error';
+                messageDiv.textContent = '⚠️ Пожалуйста, заполните название и описание.';
+                title.focus();
+                return;
+            }
+
+            if (!lat.value || !lon.value) {
+                messageDiv.className = 'form-message error';
+                messageDiv.textContent = '⚠️ Пожалуйста, укажите местоположение на карте.';
+                return;
+            }
+
+            const result = createAppeal({
+                user_id: user.id,
+                category: category.value,
+                title: title.value.trim(),
+                description: desc.value.trim(),
+                address: address.value.trim() || '',
+                lat: parseFloat(lat.value),
+                lng: parseFloat(lon.value),
+                priority: priority.value,
+                status: 'pending'
+            });
+
+            if (result.success) {
+                messageDiv.className = 'form-message success';
+                messageDiv.textContent = '✅ ' + result.message + ' Вы будете перенаправлены на главную.';
+                title.value = '';
+                desc.value = '';
+                address.value = '';
+                contact.value = '';
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 2000);
+            } else {
+                messageDiv.className = 'form-message error';
+                messageDiv.textContent = '❌ ' + result.message;
+            }
+        });
+
+        function logout() {
+            if (confirm('Вы уверены, что хотите выйти?')) {
+                localStorage.removeItem('user');
+                window.location.href = 'auth.html';
+            }
+        }
+
+        function openLoginModal() {
+            document.getElementById('loginModal').classList.add('active');
+            if (document.getElementById('burgerMenu')) {
+                document.getElementById('burgerMenu').classList.remove('open');
+            }
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.remove('active');
+        }
+
+        document.getElementById('loginModal')?.addEventListener('click', function(e) {
+            if (e.target === this) closeLoginModal();
+        });
+
+        document.getElementById('loginForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('✅ Вход выполнен (заглушка)');
+            closeLoginModal();
+        });
+
+        function showRegister() {
+            alert('📝 Переход на страницу регистрации (заглушка)');
+        }
+
+        function openSettings() {
+            alert('⚙️ Настройки (заглушка)');
+        }
+
+        function openChat() {
+            alert('💬 Чат поддержки\n\n📧 support@portal.ru\n📞 8-800-555-35-35');
+        }
+
+        const burgerToggle = document.getElementById('burgerToggle');
+        const burgerMenu = document.getElementById('burgerMenu');
+
+        if (burgerToggle && burgerMenu) {
+            burgerToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                burgerMenu.classList.toggle('open');
+                this.classList.toggle('active');
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!burgerMenu.contains(e.target) && !burgerToggle.contains(e.target)) {
+                    burgerMenu.classList.remove('open');
+                    burgerToggle.classList.remove('active');
+                }
+            });
+        }
+
+        console.log('📝 Форма предложения загружена');
+        console.log('👤 Пользователь:', user);
+    </script>
+
+</body>
+</html>

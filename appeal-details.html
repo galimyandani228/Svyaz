@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Создание обращения</title>
+
+    <!-- Шрифт Montserrat -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        /* ===== БАЗОВЫЕ ПЕРЕМЕННЫЕ ===== */
+        :root {
+            --primary-color: #1e293b;
+            --primary-start: #0f172a;
+            --primary-end: #1e293b;
+            --primary-light: #475569;
+            --primary-dark: #0f172a;
+            --primary-gradient: linear-gradient(135deg, #0f172a, #1e293b, #334155);
+
+            --secondary-color: #475569;
+            --success-color: #22c55e;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+
+            --bg-page: #d7e5f4;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --bg-input: rgba(255, 255, 255, 0.9);
+            --bg-light: rgba(255, 255, 255, 0.7);
+            --bg-hover: rgba(0, 0, 0, 0.04);
+            --bg-menu: rgba(255, 255, 255, 0.96);
+            --bg-glass: rgba(255, 255, 255, 0.65);
+
+            --text-primary: #0f172a;
+            --text-dark: #0f172a;
+            --text-muted: #475569;
+            --text-light: #f8fafc;
+
+            --border-color: rgba(0, 0, 0, 0.07);
+            --border-light: rgba(0, 0, 0, 0.04);
+
+            --radius: 14px;
+            --radius-lg: 20px;
+            --radius-sm: 10px;
+            --radius-full: 50px;
+
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 16px 50px rgba(0, 0, 0, 0.12);
+            --shadow-xl: 0 24px 70px rgba(0, 0, 0, 0.16);
+            --shadow-glow: 0 0 50px rgba(30, 41, 59, 0.13);
+
+            --font-base: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --max-width: 1200px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            font-family: var(--font-base);
+            background: rgb(215, 229, 244);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            cursor: default;
+        }
+
+        /* ===== КОНТЕЙНЕР ШАГОВ ===== */
+        .steps-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .step {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 24px 20px;
+            transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: transform, opacity;
+            overflow: hidden;
+            transform: translateX(100%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .step.active {
+            transform: translateX(0);
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 10;
+        }
+
+        .step.exit-left {
+            transform: translateX(-30%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .step-1 { background: rgb(215, 229, 244); }
+        .step-2 { background: rgb(247, 242, 234); }
+        .step-3 { background: rgb(215, 229, 244); }
+        .step-4 { background: rgb(215, 229, 244); }
+
+        .step-content {
+            max-width: 820px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            animation: fadeUp 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+            position: relative;
+            z-index: 2;
+        }
+
+        .step.active .step-content {
+            animation-delay: 0.15s;
+        }
+
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(24px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-title {
+            font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 0;
+            background: linear-gradient(90deg, var(--primary-start), var(--primary-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .step-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        /* ===== СЕТКА ШАБЛОНОВ ===== */
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: auto;
+            margin-top: auto;
+            flex-shrink: 0;
+            justify-content: center;
+            max-width: 760px;
+            margin-left: auto;
+            margin-right: auto;
+            width: 100%;
+        }
+
+        .template-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 28px 20px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: var(--shadow-sm);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .template-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary-color);
+            box-shadow: var(--shadow-glow);
+        }
+        .template-card:active { transform: scale(0.96); }
+        .template-card.selected {
+            border-color: var(--primary-color);
+            background: rgba(34, 197, 94, 0.06);
+            box-shadow: 0 0 0 3px var(--primary-color);
+        }
+        .template-card .icon {
+            font-size: 2.8rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .template-card h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        .template-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+        .template-card .badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--primary-gradient);
+            color: #fff;
+            font-size: 0.55rem;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .template-preview {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(6px);
+            border-radius: var(--radius-sm);
+            padding: 10px 16px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            display: none;
+            max-height: 80px;
+            overflow: auto;
+        }
+        .template-preview.active { display: block; }
+        .template-preview h4 {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .template-preview p {
+            font-size: 0.92rem;
+            color: var(--text-primary);
+            margin: 0;
+            font-style: italic;
+        }
+
+        .address-group {
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+        .address-group label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 6px;
+            font-size: 1rem;
+        }
+        .address-group input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            transition: border 0.3s;
+            font-family: var(--font-base);
+        }
+        .address-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        #map-container {
+            width: 100%;
+            height: auto;
+            flex: 1 1 auto;
+            min-height: 150px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            margin-bottom: 10px;
+            position: relative;
+            background: #e8ecf0;
+        }
+
+        .map-hint {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            z-index: 999;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            pointer-events: none;
+        }
+        .map-hint i { color: var(--primary-color); }
+
+        .desc-group {
+            margin-bottom: 12px;
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .desc-group label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 6px;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .desc-group textarea {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            resize: none;
+            font-family: var(--font-base);
+            transition: border 0.3s;
+            min-height: 100px;
+            flex: 1 1 auto;
+        }
+        .desc-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .step-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+        .step-nav .nav-left,
+        .step-nav .nav-right {
+            display: flex;
+            gap: 10px;
+        }
+
+        .step-1 .step-nav {
+            margin-top: auto;
+        }
+
+        .btn-nav,
+        .btn-pdf,
+        .btn-submit-appeal {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 24px;
+            border: none;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+            font-family: var(--font-base);
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-sm);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-nav:hover,
+        .btn-pdf:hover,
+        .btn-submit-appeal:hover {
+            transform: scale(1.04);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .btn-nav:active,
+        .btn-pdf:active,
+        .btn-submit-appeal:active {
+            transform: scale(0.95);
+        }
+
+        .btn-nav:disabled,
+        .btn-pdf:disabled,
+        .btn-submit-appeal:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .btn-nav.primary,
+        .btn-submit-appeal {
+            background: var(--primary-gradient);
+            color: var(--text-light);
+            box-shadow: 0 4px 20px rgba(34, 197, 94, 0.25);
+        }
+
+        .btn-nav.primary:hover,
+        .btn-submit-appeal:hover {
+            box-shadow: 0 6px 30px rgba(34, 197, 94, 0.35);
+        }
+
+        .btn-pdf {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(220, 38, 38, 0.25);
+        }
+
+        .btn-pdf:hover {
+            box-shadow: 0 6px 30px rgba(220, 38, 38, 0.35);
+        }
+
+        .step-dots {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+        .step-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.15);
+            transition: all 0.4s ease;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .step-dot.active {
+            background: var(--primary-color);
+            transform: scale(1.3);
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+        }
+        .step-dot:hover { transform: scale(1.2); }
+
+        .step-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            margin-top: 4px;
+            flex-shrink: 0;
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            max-width: 90%;
+            pointer-events: none;
+        }
+        .toast {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(12px);
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: var(--radius-full);
+            font-size: 0.95rem;
+            font-weight: 500;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.2);
+            animation: toastIn 0.4s ease forwards;
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .toast.success { background: rgba(34, 197, 94, 0.9); }
+        .toast.error { background: rgba(220, 38, 38, 0.9); }
+        .toast.warning { background: rgba(245, 158, 11, 0.9); }
+        .toast.info { background: rgba(59, 130, 246, 0.9); }
+
+        @keyframes toastIn {
+            0% { opacity: 0; transform: translateY(20px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .toast.out { animation: toastOut 0.3s ease forwards; }
+        @keyframes toastOut {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-10px) scale(0.95); }
+        }
+
+        /* ===== ИСПРАВЛЕННОЕ ИЗОБРАЖЕНИЕ ЗДАНИЯ ===== */
+        .building-wrapper {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+            background: rgba(247, 242, 234, 0.3);
+            /* лёгкий фон под картинкой */;
+        }
+
+        .building-left {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 300px;
+            height: auto;
+            max-height: 80%;
+            object-fit: contain;
+            object-position: left bottom;
+            pointer-events: none;
+            opacity: 0.3;
+            transform: none;
+            /* убираем растягивающий transform: scale() */;
+        }
+
+        /* Шаг 4 – центрированный контент */
+        .step-4 .step-content {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        .step-4 .step-content .step-title {
+            margin-bottom: 4px;
+        }
+        .step-4 .step-content .sub-text {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        .step-4 .step-content .clock-image {
+            width: 100px;
+            max-width: 60%;
+            height: auto;
+            margin: 0 auto 16px auto;
+            display: block;
+        }
+        .step-4 .step-content .appeal-number {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+        .step-4 .step-content .action-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 4px;
+        }
+        .step-4 .step-content .action-row .btn-pdf,
+        .step-4 .step-content .action-row .btn-nav {
+            flex: none;
+            min-width: 200px;
+        }
+
+        @media (max-width: 768px) {
+            .step { padding: 80px 16px 20px; }
+            .template-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+            .step-nav { flex-direction: column; align-items: stretch; }
+            .step-nav .nav-left, .step-nav .nav-right { justify-content: center; }
+            .btn-nav, .btn-pdf, .btn-submit-appeal { padding: 10px 20px; font-size: 0.85rem; flex: 1; }
+            .action-buttons { flex-direction: column; align-items: stretch; }
+            .btn-pdf, .btn-submit-appeal { max-width: 100%; width: 100%; }
+            #map-container { min-height: 200px; }
+            .step-dots { gap: 6px; }
+            .step-dot { width: 8px; height: 8px; }
+            .toast { font-size: 0.85rem; padding: 12px 20px; width: 100%; justify-content: center; }
+            .building-left { width: 180px; max-height: 60%; opacity: 0.25; }
+            .step-4 .step-content .action-row .btn-pdf,
+            .step-4 .step-content .action-row .btn-nav { min-width: 160px; }
+            .step-4 .step-content .clock-image { width: 80px; }
+        }
+
+        @media (max-width: 480px) {
+            .template-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+            .template-card { padding: 16px 10px 14px; }
+            .template-card .icon { font-size: 1.8rem; }
+            .template-card h4 { font-size: 0.85rem; }
+            .template-card p { font-size: 0.7rem; }
+            .building-left { width: 120px; max-height: 50%; opacity: 0.2; display: none; /* скрываем на совсем маленьких */ }
+            .step-4 .step-content .action-row .btn-pdf,
+            .step-4 .step-content .action-row .btn-nav { min-width: 140px; }
+            .step-4 .step-content .clock-image { width: 70px; }
+        }
+
+        @media (max-height: 750px) {
+            .step { padding-top: 70px; padding-bottom: 10px; }
+            .step-title { font-size: 1.6rem; }
+            .step-subtitle { font-size: 0.85rem; margin-bottom: 6px; }
+            .template-grid { gap: 8px; }
+            .template-card { padding: 14px 10px 12px; }
+            .template-card .icon { font-size: 1.8rem; margin-bottom: 4px; }
+            .template-card h4 { font-size: 0.85rem; }
+            .template-card p { font-size: 0.75rem; }
+            #map-container { min-height: 120px; }
+            .btn-nav, .btn-pdf, .btn-submit-appeal { padding: 8px 18px; font-size: 0.85rem; }
+            .desc-group textarea { min-height: 80px; }
+            .step-label { font-size: 0.7rem; }
+            .building-left { width: 160px; max-height: 50%; opacity: 0.25; }
+            .step-4 .step-content .clock-image { width: 80px; }
+        }
+
+        @media (max-height: 600px) {
+            .step { padding-top: 60px; padding-bottom: 5px; }
+            .step-title { font-size: 1.3rem; }
+            .template-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
+            .template-card { padding: 10px 6px 8px; }
+            .template-card .icon { font-size: 1.4rem; margin-bottom: 2px; }
+            .template-card h4 { font-size: 0.85rem; }
+            .template-card p { font-size: 0.7rem; }
+            #map-container { min-height: 100px; }
+            .btn-nav, .btn-pdf, .btn-submit-appeal { padding: 6px 14px; font-size: 0.8rem; }
+            .step-dots { gap: 4px; }
+            .step-dot { width: 6px; height: 6px; }
+            .address-group { margin-bottom: 6px; }
+            .address-group input { padding: 10px 14px; font-size: 0.9rem; }
+            .desc-group textarea { padding: 10px 14px; font-size: 0.9rem; }
+            .building-left { width: 100px; max-height: 40%; opacity: 0.2; }
+            .step-4 .step-content .clock-image { width: 60px; margin-bottom: 10px; }
+        }
+
+        .step::-webkit-scrollbar { width: 4px; }
+        .step::-webkit-scrollbar-track { background: transparent; }
+        .step::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.15); border-radius: 10px; }
+        .step { scrollbar-width: thin; }
+
+        .step-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .step-header .logo {
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .step-header .logo i { color: var(--primary-color); }
+        .step-header .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        .step-header .user-badge .name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .step-header .user-badge .name i { margin-right: 4px; color: var(--primary-color); }
+
+        .template-card, .btn-nav, .btn-pdf, .btn-submit-appeal, .step-dot, .step-header .logo {
+            cursor: default;
+        }
+        .hidden-input { display: none; }
+    </style>
+</head>
+<body>
+
+    <header class="step-header">
+        <a href="/" class="logo"><i class="fas fa-comment-dots"></i> Связь</a>
+        <div class="user-badge">
+            <span class="name" id="headerUserName"><i class="fas fa-user-circle"></i> Гость</span>
+            <span id="headerAuthBtn" style="cursor:default; font-weight:500; color:var(--primary-color);">Войти</span>
+        </div>
+    </header>
+
+    <div class="steps-wrapper">
+
+        <!-- ШАГ 1 -->
+        <div class="step step-1 active" data-step="1">
+            <div class="step-content">
+                <h1 class="step-title"><i class="fas fa-layer-group"></i> Выберите тему</h1>
+                <p class="step-subtitle">Нажмите на карточку, чтобы выбрать тему обращения</p>
+                <div class="template-grid" id="templateGrid">
+                    <div class="template-card" data-template="template_1" data-title="Освещение">
+                        <span class="badge">заготовка</span>
+                        <span class="icon">💡</span>
+                        <h4>Освещение</h4>
+                        <p>Уличное освещение, фонари, аллеи</p>
+                    </div>
+                    <div class="template-card" data-template="template_2" data-title="Дороги">
+                        <span class="badge">заготовка</span>
+                        <span class="icon">🛣️</span>
+                        <h4>Дороги</h4>
+                        <p>Ямы, ремонт асфальта, тротуары</p>
+                    </div>
+                    <div class="template-card" data-template="template_3" data-title="Озеленение">
+                        <span class="badge">заготовка</span>
+                        <span class="icon">🌳</span>
+                        <h4>Озеленение</h4>
+                        <p>Скверы, парки, деревья, цветы</p>
+                    </div>
+                    <div class="template-card" data-template="template_4" data-title="Памятники">
+                        <span class="badge">заготовка</span>
+                        <span class="icon">🏛️</span>
+                        <h4>Памятники</h4>
+                        <p>Монументы, мемориалы, бюсты</p>
+                    </div>
+                    <div class="template-card" data-template="template_5" data-title="Социалка">
+                        <span class="badge">заготовка</span>
+                        <span class="icon">🏫</span>
+                        <h4>Социалка</h4>
+                        <p>Школы, детсады, больницы</p>
+                    </div>
+                </div>
+                <div class="template-preview" id="templatePreview">
+                    <h4><i class="fas fa-quote-left"></i> Предпросмотр:</h4>
+                    <p id="previewText">Выберите тему, чтобы увидеть пример</p>
+                </div>
+                <div class="step-nav">
+                    <div class="nav-left"><button class="btn-nav" disabled><i class="fas fa-arrow-left"></i> Назад</button></div>
+                    <div class="step-dots">
+                        <button class="step-dot active" data-step="1"></button>
+                        <button class="step-dot" data-step="2"></button>
+                        <button class="step-dot" data-step="3"></button>
+                    </div>
+                    <div class="nav-right"><button class="btn-nav primary" id="step1Next">Далее <i class="fas fa-arrow-right"></i></button></div>
+                </div>
+                <div class="step-label">Шаг 1 из 3</div>
+            </div>
+        </div>
+
+        <!-- ШАГ 2 -->
+        <div class="step step-2" data-step="2">
+            <!-- ФОН + ФОТО ЗДАНИЯ (ИСПРАВЛЕНО) -->
+            <div class="building-wrapper">
+                <img src="assets/images/building-left-end.png" alt="Здание" class="building-left" />
+            </div>
+
+            <div class="step-content">
+                <h1 class="step-title"><i class="fas fa-map-pin"></i> Укажите адрес</h1>
+                <p class="step-subtitle">Введите адрес или кликните по карте</p>
+                <div class="address-group">
+                    <label for="address-input"><i class="fas fa-map-marker-alt"></i> Адрес:</label>
+                    <input type="text" id="address-input" placeholder="Например: г. Москва, ул. Тверская, д. 1" />
+                </div>
+                <div id="map-container">
+                    <div class="map-hint">
+                        <i class="fas fa-map-marker-alt"></i> Кликните по карте или введите адрес выше
+                    </div>
+                </div>
+                <input type="hidden" id="lat-input" />
+                <input type="hidden" id="lon-input" />
+                <div class="step-nav">
+                    <div class="nav-left"><button class="btn-nav" id="step2Back"><i class="fas fa-arrow-left"></i> Назад</button></div>
+                    <div class="step-dots">
+                        <button class="step-dot" data-step="1"></button>
+                        <button class="step-dot active" data-step="2"></button>
+                        <button class="step-dot" data-step="3"></button>
+                    </div>
+                    <div class="nav-right"><button class="btn-nav primary" id="step2Next">Далее <i class="fas fa-arrow-right"></i></button></div>
+                </div>
+                <div class="step-label">Шаг 2 из 3</div>
+            </div>
+        </div>
+
+        <!-- ШАГ 3 -->
+        <div class="step step-3" data-step="3">
+            <div class="step-content">
+                <h1 class="step-title"><i class="fas fa-pen-fancy"></i> Проверка и отправка</h1>
+                <p class="step-subtitle">Проверьте данные и отправьте обращение</p>
+                <div class="desc-group">
+                    <label for="description-text"><i class="fas fa-align-left"></i> Текст обращения:</label>
+                    <textarea id="description-text" rows="5" placeholder="Выберите тему обращения..."></textarea>
+                </div>
+                <div class="action-buttons">
+                    <button type="button" class="btn-submit-appeal" id="btnSubmitAppeal">
+                        <i class="fas fa-paper-plane"></i> Отправить обращение
+                    </button>
+                </div>
+                <div class="step-nav" style="margin-top:18px;">
+                    <div class="nav-left"><button class="btn-nav" id="step3Back"><i class="fas fa-arrow-left"></i> Назад</button></div>
+                    <div class="step-dots">
+                        <button class="step-dot" data-step="1"></button>
+                        <button class="step-dot" data-step="2"></button>
+                        <button class="step-dot active" data-step="3"></button>
+                    </div>
+                    <div class="nav-right"><button class="btn-nav" disabled><i class="fas fa-check"></i> Готово</button></div>
+                </div>
+                <div class="step-label">Шаг 3 из 3</div>
+            </div>
+        </div>
+
+        <!-- ШАГ 4 -->
+        <div class="step step-4" data-step="4">
+            <div class="step-content">
+                <h1 class="step-title" style="-webkit-text-fill-color: var(--primary-color);">Спасибо за обращение!</h1>
+                <p class="sub-text">Ваше обращение принято и будет рассмотрено в ближайшее время.</p>
+                <img src="assets/images/clock.png" alt="Часы" class="clock-image" />
+                <p style="font-size: 1.1rem; margin-bottom: 30px;">
+                    Номер заявки: <span class="appeal-number" id="appealNumber">№ 2026-08-20-001</span>
+                </p>
+                <div class="action-row">
+                    <button class="btn-pdf" id="btnGeneratePdfStep4">
+                        <i class="fas fa-file-pdf"></i> Скачать PDF
+                    </button>
+                    <button class="btn-nav primary" id="btnNewAppeal">
+                        <i class="fas fa-plus"></i> Новое обращение
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="assets/js/map.js"></script>
+    <script src="assets/js/db.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/cursor.js"></script>
+    <script src="assets/js/toast.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+    <script>
+        // ============================================================
+        // 1. УПРАВЛЕНИЕ ШАГАМИ
+        // ============================================================
+        const steps = document.querySelectorAll('.step');
+        const dots = document.querySelectorAll('.step-dot');
+        let currentStep = 1;
+        let isTransitioning = false;
+        let mapInitialized = false;
+
+        function goToStep(step) {
+            if (isTransitioning || step === currentStep) return;
+            if (step < 1 || step > 4) return;
+
+            isTransitioning = true;
+
+            const oldStep = document.querySelector(`.step[data-step="${currentStep}"]`);
+            const newStep = document.querySelector(`.step[data-step="${step}"]`);
+
+            steps.forEach(s => s.classList.remove('exit-left'));
+
+            if (oldStep) oldStep.classList.add('exit-left');
+
+            if (newStep) {
+                newStep.style.transition = 'none';
+                newStep.style.transform = '';
+                newStep.style.opacity = '';
+                newStep.classList.remove('active');
+                void newStep.offsetHeight;
+                newStep.classList.add('active');
+                newStep.style.transition = '';
+                newStep.style.transform = '';
+                newStep.style.opacity = '';
+            }
+
+            if (step <= 3) {
+                dots.forEach(d => {
+                    const ds = parseInt(d.dataset.step);
+                    d.classList.toggle('active', ds === step);
+                });
+            } else {
+                dots.forEach(d => d.classList.remove('active'));
+            }
+
+            currentStep = step;
+
+            setTimeout(() => {
+                if (oldStep) {
+                    oldStep.classList.remove('exit-left');
+                    oldStep.classList.remove('active');
+                }
+                isTransitioning = false;
+
+                if (step === 2 && !mapInitialized) {
+                    initMapOnStep2();
+                }
+            }, 750);
+        }
+
+        function initMapOnStep2() {
+            const container = document.getElementById('map-container');
+            if (!container) return;
+
+            if (typeof initAppealMap === 'function') {
+                initAppealMap('map-container', 'address-input', 'lat-input', 'lon-input');
+                mapInitialized = true;
+                console.log('Карта инициализирована на шаге 2');
+            } else {
+                const check = setInterval(() => {
+                    if (typeof initAppealMap === 'function') {
+                        initAppealMap('map-container', 'address-input', 'lat-input', 'lon-input');
+                        mapInitialized = true;
+                        clearInterval(check);
+                        console.log('Карта инициализирована (с задержкой)');
+                    }
+                }, 200);
+                setTimeout(() => clearInterval(check), 5000);
+            }
+        }
+
+        document.getElementById('step1Next').addEventListener('click', () => goToStep(2));
+        document.getElementById('step2Back').addEventListener('click', () => goToStep(1));
+        document.getElementById('step2Next').addEventListener('click', () => goToStep(3));
+        document.getElementById('step3Back').addEventListener('click', () => goToStep(2));
+
+        dots.forEach(dot => {
+            dot.addEventListener('click', function() {
+                const step = parseInt(this.dataset.step);
+                goToStep(step);
+            });
+        });
+
+        // ============================================================
+        // 2. АВТОРИЗАЦИЯ
+        // ============================================================
+        const headerName = document.getElementById('headerUserName');
+        const headerAuth = document.getElementById('headerAuthBtn');
+
+        function updateHeader() {
+            const u = JSON.parse(localStorage.getItem('user'));
+            if (u) {
+                headerName.innerHTML = `<i class="fas fa-user-circle"></i> ${u.name || 'Пользователь'}`;
+                headerAuth.textContent = 'Выйти';
+                headerAuth.style.color = '#dc2626';
+                headerAuth.onclick = function(e) {
+                    e.preventDefault();
+                    showToast('Выход', 'Вы вышли из системы', 'info');
+                    localStorage.removeItem('user');
+                    updateHeader();
+                    setTimeout(() => { window.location.href = 'index.html'; }, 1200);
+                };
+            } else {
+                headerName.innerHTML = `<i class="fas fa-user-circle"></i> Гость`;
+                headerAuth.textContent = 'Войти';
+                headerAuth.style.color = 'var(--primary-color)';
+                headerAuth.onclick = function(e) {
+                    e.preventDefault();
+                    window.location.href = 'auth.html';
+                };
+            }
+        }
+        updateHeader();
+
+        // ============================================================
+        // 3. ШАБЛОНЫ ОБРАЩЕНИЙ
+        // ============================================================
+        const appealTemplates = {
+            'template_1': {
+                title: 'Освещение',
+                text: 'Прошу установить уличное освещение на улице {street}. В тёмное время суток передвигаться по данной территории крайне небезопасно. Необходимо установить современные светодиодные фонари для обеспечения безопасности жителей и гостей города.'
+            },
+            'template_2': {
+                title: 'Дороги',
+                text: 'Обращаю внимание на неудовлетворительное состояние дорожного покрытия на улице {street}. Прошу провести ремонт проезжей части, устранить ямы и выбоины, обновить дорожную разметку для обеспечения безопасности дорожного движения.'
+            },
+            'template_3': {
+                title: 'Озеленение',
+                text: 'Предлагаю благоустроить территорию на улице {street}. Необходимо высадить зелёные насаждения, установить скамейки для отдыха, оборудовать пешеходные дорожки и создать комфортную зону отдыха для жителей.'
+            },
+            'template_4': {
+                title: 'Памятники',
+                text: 'Прошу рассмотреть возможность установки памятника на улице {street}. Данный объект имеет важное культурно-историческое значение для жителей города. Необходимо разработать проект и благоустроить прилегающую территорию.'
+            },
+            'template_5': {
+                title: 'Социальные объекты',
+                text: 'Обращаю внимание на необходимость ремонта социального объекта на улице {street}. Прошу провести капитальный ремонт здания, обновить инженерные коммуникации и создать комфортные условия для посетителей.'
+            }
+        };
+
+        let selectedTemplate = null;
+        const templateCards = document.querySelectorAll('.template-card');
+        const previewDiv = document.getElementById('templatePreview');
+        const previewText = document.getElementById('previewText');
+        const descText = document.getElementById('description-text');
+        const addressInput = document.getElementById('address-input');
+
+        templateCards.forEach(card => {
+            card.addEventListener('click', function() {
+                templateCards.forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                const templateId = this.dataset.template;
+                selectedTemplate = templateId;
+                const street = addressInput.value.trim() || '[адрес]';
+                const template = appealTemplates[templateId];
+                if (template) {
+                    const full = template.text.replace(/{street}/g, street);
+                    previewText.textContent = full;
+                    descText.value = full;
+                }
+                previewDiv.classList.add('active');
+            });
+        });
+
+        addressInput.addEventListener('input', function() {
+            if (selectedTemplate) {
+                const street = this.value.trim() || '[адрес]';
+                const template = appealTemplates[selectedTemplate];
+                if (template) {
+                    const full = template.text.replace(/{street}/g, street);
+                    previewText.textContent = full;
+                    descText.value = full;
+                }
+            }
+        });
+
+        // ============================================================
+        // 4. ОТПРАВКА ОБРАЩЕНИЯ (с переходом на шаг 4)
+        // ============================================================
+        document.getElementById('btnSubmitAppeal').addEventListener('click', function() {
+            const currentUser = JSON.parse(localStorage.getItem('user'));
+            if (!currentUser) {
+                showToast('Требуется авторизация', 'Пожалуйста, войдите в систему', 'warning');
+                setTimeout(() => { window.location.href = 'auth.html'; }, 1800);
+                return;
+            }
+            if (!selectedTemplate) {
+                showToast('Внимание', 'Сначала выберите тему обращения', 'warning');
+                goToStep(1);
+                return;
+            }
+            const address = addressInput.value.trim();
+            const description = descText.value.trim();
+            const lat = document.getElementById('lat-input').value;
+            const lon = document.getElementById('lon-input').value;
+
+            if (!address) {
+                showToast('Внимание', 'Введите адрес', 'warning');
+                goToStep(2);
+                return;
+            }
+            if (!description) {
+                showToast('Внимание', 'Текст обращения не может быть пустым', 'warning');
+                return;
+            }
+
+            const template = appealTemplates[selectedTemplate];
+            const result = createAppeal({
+                user_id: currentUser.id,
+                category: selectedTemplate,
+                title: template ? template.title : 'Обращение',
+                description: description,
+                address: address,
+                lat: parseFloat(lat),
+                lng: parseFloat(lon),
+                priority: 'medium',
+                status: 'pending'
+            });
+
+            if (result && result.success) {
+                showToast('Успешно!', 'Обращение отправлено!', 'success');
+
+                const now = new Date();
+                const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
+                const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+                const number = `№ ${dateStr}-${random}`;
+                document.getElementById('appealNumber').textContent = number;
+
+                goToStep(4);
+                document.getElementById('btnGeneratePdfStep4').disabled = false;
+
+            } else {
+                showToast('Ошибка', result?.message || 'Не удалось отправить обращение', 'error');
+            }
+        });
+
+        // ============================================================
+        // 5. PDF (только для шага 4)
+        // ============================================================
+        async function generatePdf() {
+            const currentUser = JSON.parse(localStorage.getItem('user'));
+            if (!currentUser) {
+                showToast('Требуется авторизация', 'Пожалуйста, войдите в систему', 'warning');
+                setTimeout(() => { window.location.href = 'auth.html'; }, 1800);
+                return;
+            }
+            if (!selectedTemplate) {
+                showToast('Внимание', 'Сначала выберите тему обращения', 'warning');
+                goToStep(1);
+                return;
+            }
+            const address = addressInput.value.trim();
+            const description = descText.value.trim();
+
+            if (!address) {
+                showToast('Внимание', 'Введите адрес', 'warning');
+                goToStep(2);
+                return;
+            }
+
+            const template = appealTemplates[selectedTemplate];
+            const text = template ? template.text.replace(/{street}/g, address) : description;
+
+            const btn = document.getElementById('btnGeneratePdfStep4');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Генерация...';
+
+            try {
+                const resp = await fetch('http://localhost:8000/transform', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text, format: 'pdf' })
+                });
+
+                if (!resp.ok) {
+                    const err = await resp.text();
+                    throw new Error(`Ошибка ${resp.status}: ${err}`);
+                }
+
+                const blob = await resp.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `obrashchenie_${Date.now()}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+
+                showToast('Успешно!', 'PDF создан!', 'success');
+            } catch (e) {
+                console.error(e);
+                showToast('Ошибка', 'Не удалось создать PDF: ' + e.message, 'error');
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = orig;
+        }
+
+        document.getElementById('btnGeneratePdfStep4').addEventListener('click', generatePdf);
+
+        // ============================================================
+        // 6. НОВОЕ ОБРАЩЕНИЕ (шаг 4 -> шаг 1)
+        // ============================================================
+        document.getElementById('btnNewAppeal').addEventListener('click', function() {
+            descText.value = '';
+            addressInput.value = '';
+            templateCards.forEach(c => c.classList.remove('selected'));
+            previewDiv.classList.remove('active');
+            document.getElementById('btnGeneratePdfStep4').disabled = true;
+            selectedTemplate = null;
+            document.getElementById('lat-input').value = '';
+            document.getElementById('lon-input').value = '';
+            goToStep(1);
+        });
+
+        // ============================================================
+        // 7. TOAST (заглушка)
+        // ============================================================
+        if (typeof showToast !== 'function') {
+            window.showToast = function(title, msg, type) {
+                const container = document.getElementById('toastContainer') || document.body;
+                const el = document.createElement('div');
+                el.className = `toast ${type || 'info'}`;
+                el.innerHTML = `<strong>${title}</strong> ${msg}`;
+                container.appendChild(el);
+                setTimeout(() => {
+                    el.classList.add('out');
+                    setTimeout(() => el.remove(), 400);
+                }, 3500);
+            };
+        }
+
+        function openChat() {
+            showToast('Чат поддержки', '📧 support@portal.ru<br>📞 8-800-555-35-35', 'info');
+        }
+
+        console.log('📝 Стиль кнопок обновлён — как в личном кабинете');
+        console.log('🔗 Бэкенд: http://localhost:8000');
+        console.log('🏢 Изображение здания исправлено — фон добавлен, масштаб нормальный');
+    </script>
+
+</body>
+</html>

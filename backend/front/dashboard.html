@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container">
+            <nav class="main-nav">
+                <a href="index.html" class="logo">Связь</a>
+                <ul class="nav-menu">
+                    <li><a href="index.html#features">Возможности</a></li>
+                    <li><a href="new-appeal.html">Написать обращение</a></li>
+                </ul>
+                <div class="user-panel">
+                    <span class="user-name" onclick="window.location.href='dashboard.html'" style="cursor: pointer;">
+                        <i class="fas fa-user-circle"></i> <span id="userName">Иван Иванов</span>
+                    </span>
+                    <a href="#" class="btn-auth" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Выйти
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="hero-section" style="padding: 120px 20px 80px; min-height: calc(100vh - 72px);">
+        <div class="container" style="text-align: center;">
+            <h1 style="font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 10px;">
+                <i class="fas fa-user" style="color: var(--primary-color);"></i> 
+                Добро пожаловать, <span id="welcomeName">Иван</span>!
+            </h1>
+            <p style="font-size: 1.2rem; color: var(--text-muted); margin-bottom: 50px;">
+                Управление вашими обращениями и услугами
+            </p>
+
+            <section id="dashboard-widgets">
+                <article class="dashboard-card accent-green" onclick="window.location.href='appeal-details.html'">
+                    <h3><i class="fas fa-file-alt"></i> Мои обращения</h3>
+                    <p>Посмотрите статус ваших заявок и ответы ведомств.</p>
+                    <div class="card-footer">
+                        Всего: <strong id="appealCount">0</strong> <i class="fas fa-arrow-right"></i>
+                    </div>
+                </article>
+
+                <article class="dashboard-card accent-purple" onclick="window.location.href='new-appeal.html'">
+                    <h3><i class="fas fa-pen"></i> Создать новое</h3>
+                    <p>Сообщить о проблеме или предложить идею по благоустройству.</p>
+                    <div class="card-footer">
+                        Написать <i class="fas fa-plus-circle"></i>
+                    </div>
+                </article>
+
+                <article class="dashboard-card accent-gray" onclick="window.location.href='index.html#categories'">
+                    <h3><i class="fas fa-th-large"></i> Категории</h3>
+                    <p>Посмотреть все категории предложений.</p>
+                    <div class="card-footer">
+                        Перейти <i class="fas fa-arrow-right"></i>
+                    </div>
+                </article>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; 2026 Портал обратной связи. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/db.js"></script>
+    <script src="assets/js/cursor.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    
+    <script>
+        const user = JSON.parse(localStorage.getItem('user'));
+
+        if (!user) {
+            window.location.href = 'auth.html';
+        } else {
+            document.getElementById('userName').textContent = user.name || 'Иван Иванов';
+            document.getElementById('welcomeName').textContent = user.name?.split(' ')[0] || 'Иван';
+            
+            const userAppeals = getUserAppeals(user.id);
+            document.getElementById('appealCount').textContent = userAppeals.length + ' активных';
+        }
+
+        function logout() {
+            if (confirm('Вы уверены, что хотите выйти?')) {
+                localStorage.removeItem('user');
+                window.location.href = 'auth.html';
+            }
+        }
+
+        console.log('👤 Текущий пользователь:', user);
+        console.log('📊 Мои обращения:', getUserAppeals(user?.id));
+    </script>
+
+</body>
+</html>
